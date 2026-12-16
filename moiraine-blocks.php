@@ -3,7 +3,7 @@
  * Plugin Name: Moiraine Blocks
  * Plugin URI: https://imagewize.com/moiraine-blocks
  * Description: Custom blocks for the Moiraine WordPress theme including Mega Menu, Carousel, and Slide blocks
- * Version: 1.2.0
+ * Version: 1.2.1
  * Requires at least: 6.7
  * Requires PHP: 7.3
  * Author: Jasper Frumau
@@ -104,17 +104,30 @@ add_action(
 );
 
 /**
- * Allow SVG and WebP uploads to the media library.
+ * Allow WebP uploads, and SVG uploads for users who may publish unfiltered HTML.
  *
- * @param array $mimes Allowed MIME types.
+ * An SVG can carry script that runs in the site origin when its file URL is
+ * opened, so only users with `unfiltered_html` (who can add script anyway)
+ * get it. Authors and Contributors keep core's allowed types.
+ *
+ * @param array                $mimes Allowed MIME types.
+ * @param int|\WP_User|null    $user  User to check, or null for the current user.
  * @return array Modified MIME types array.
  */
-function allow_additional_mime_types( $mimes ) {
-	$mimes['svg']  = 'image/svg+xml';
+function allow_additional_mime_types( $mimes, $user = null ) {
 	$mimes['webp'] = 'image/webp';
+
+	$allowed = $user
+		? user_can( $user, 'unfiltered_html' )
+		: current_user_can( 'unfiltered_html' );
+
+	if ( $allowed ) {
+		$mimes['svg'] = 'image/svg+xml';
+	}
+
 	return $mimes;
 }
-add_filter( 'upload_mimes', __NAMESPACE__ . '\\allow_additional_mime_types' );
+add_filter( 'upload_mimes', __NAMESPACE__ . '\\allow_additional_mime_types', 10, 2 );
 
 /**
  * Fix SVG and WebP display in media library.
