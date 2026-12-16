@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-16
+
+### Security
+- SVG uploads are now allowed only for users with the `unfiltered_html` capability (Administrators and Editors on a single site, Super Admins on multisite). In 1.2.0 and earlier the `upload_mimes` filter added `svg` for every role with `upload_files`, so an Author could upload an SVG containing script that runs in the site origin when an administrator opens the file URL. The filter now honours the `$user` argument core passes to `get_allowed_mime_types()`. Reported by kta1kri (https://github.com/kta1kri).
+
 ## [1.2.0] - 2025-11-16
 
 ### Added
